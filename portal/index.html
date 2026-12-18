@@ -332,14 +332,14 @@ if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
   async function loadDashboard(session){
     CURRENT_EMAIL = (session.user.email||"").toLowerCase();
     $("#signout").classList.remove("hide");
-    const { data: cust } = await sb.from("portal_customers").select("display_name,active").maybeSingle();
+    const { data: cust } = await sb.from("portal_customers").select("display_name,active").eq("email", CURRENT_EMAIL).maybeSingle();
     if (!cust || !cust.active) { $("#inactiveEmail").textContent = CURRENT_EMAIL; show("view-inactive"); return; }
     $("#dashName").textContent = "Welcome, " + (cust.display_name || CURRENT_EMAIL);
     $("#dashEmail").textContent = CURRENT_EMAIL;
 
     await loadProducts();
 
-    const { data: prices } = await sb.from("portal_prices").select("sku,descr,price,uom").order("descr");
+    const { data: prices } = await sb.from("portal_prices").select("sku,descr,price,uom").eq("customer_email", CURRENT_EMAIL).order("descr");
     PRICEDSKUS = new Set((prices||[]).map(p=>p.sku));
     const pb = $("#pricingBody");
     if (!prices || !prices.length) {
@@ -349,12 +349,12 @@ if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
       pb.innerHTML = `<div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th></th><th>Product</th><th>Unit</th><th>SKU</th><th style="text-align:right">Your price</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }
 
-    const { data: orders } = await sb.from("portal_orders").select("*").order("order_date",{ascending:false});
+    const { data: orders } = await sb.from("portal_orders").select("*").eq("customer_email", CURRENT_EMAIL).order("order_date",{ascending:false});
     const ob = $("#ordersBody");
     if (!orders || !orders.length) {
       ob.innerHTML = '<div class="empty">No orders on file yet. Your past invoices will appear here.</div>';
     } else {
-      const { data: items } = await sb.from("portal_order_items").select("*");
+      const { data: items } = await sb.from("portal_order_items").select("*").eq("customer_email", CURRENT_EMAIL);
       const byOrder={}; (items||[]).forEach(it=>{ (byOrder[it.order_num]=byOrder[it.order_num]||[]).push(it); });
       ob.innerHTML = orders.map(o=>{
         const open=(o.total||0)-(o.paid||0)>0.005;
