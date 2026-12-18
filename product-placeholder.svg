@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <g fill="#fff" opacity="0.9" text-anchor="middle" font-family="system-ui, sans-serif">
+    <text x="200" y="140" font-size="48" font-weight="900">AW</text>
+    <text x="200" y="175" font-size="14" font-weight="600" opacity="0.7">Atlantic Wholesale</text>
+    <text x="200" y="195" font-size="12" opacity="0.5">Product image coming soon</text>
+  </g>
+</svg>

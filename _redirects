@@ -1,0 +1,21 @@
+# Canonical host — collapse the misspelled domain onto the correct one.
+https://atlanticwholesalerestautantsupplies.ca/*  https://atlanticwholesalerestaurantsupplies.ca/:splat  301!
+http://atlanticwholesalerestautantsupplies.ca/*   https://atlanticwholesalerestaurantsupplies.ca/:splat  301!
+https://www.atlanticwholesalerestaurantsupplies.ca/*  https://atlanticwholesalerestaurantsupplies.ca/:splat  301!
+
+# NOTE: do NOT add per-path trailing-slash rules here.
+# Netlify already serves /<dir>/ from /<dir>/index.html and 301s the
+# no-slash form to it. A forced rule (301!) overrides that and creates
+# an infinite redirect loop.
+
+# Convenience aliases (paths that do not exist as files)
+/sitemap.xml   /sitemap-index.xml   301
+/products      /deli-containers/    301
+/catalog       /deli-containers/    301
+/quote         /contact/            301
+
+# Retired categories (removed 21 Aug 2026) — send indexed URLs somewhere useful
+/spices              /                      301
+/spices/*            /                      301
+/indian-restaurants  /                      301
+/indian-restaurants/* /                     301

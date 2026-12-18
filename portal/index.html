@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Portal — Atlantic Wholesale Restaurant Supplies</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B2C4D;--navy-700:#0f3a63;--sky:#0284c7;--sky-700:#0369a1;--ink:#0f172a;--mut:#475569;--line:#e2e8f0;--bg:#f8fafc;--wa:#25D366;--wa-d:#128C7E;--gold:#E8A331}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+a{color:var(--sky-700)}
+.topbar{background:var(--navy);color:#fff;padding:10px 20px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.topbar a{color:#cfe3f3;text-decoration:none;font-weight:600}
+header.nav{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy)}
+.brand img{height:38px;width:auto;border-radius:6px}
+.brand b{font-family:'Archivo';font-size:16px;font-weight:800;line-height:1}
+.brand small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;border:2px solid transparent;cursor:pointer;font-family:inherit;transition:.15s}
+.btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy-700)}
+.btn-sky{background:var(--sky);color:#fff}.btn-sky:hover{background:var(--sky-700)}
+.btn-wa{background:var(--wa);color:#fff;box-shadow:0 4px 0 var(--wa-d)}.btn-wa:hover{transform:translateY(2px);box-shadow:0 2px 0 var(--wa-d)}
+.btn-ghost{background:#fff;color:var(--navy);border-color:var(--line)}.btn-ghost:hover{border-color:var(--navy)}
+.btn-link{background:none;border:none;color:var(--mut);font-weight:600;cursor:pointer;font-family:inherit;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 110px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(11,44,77,.05)}
+.center{min-height:72vh;display:grid;place-items:center;padding:24px}
+.login{max-width:420px;width:100%;text-align:center}
+.login h1{font-size:26px;color:var(--navy);margin-bottom:8px}
+.login p{color:var(--mut);margin-bottom:22px;font-size:15px}
+input[type=email],input[type=search],textarea{width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--sky)}
+.msg{margin-top:16px;font-size:14px;padding:12px 14px;border-radius:10px;display:none}
+.msg.ok{display:block;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.msg.err{display:block;background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700;color:var(--sky-700)}
+.dash-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.dash-head h1{font-size:28px;color:var(--navy)}
+.tabs{display:flex;gap:8px;margin-bottom:20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{padding:12px 18px;background:none;border:none;border-bottom:3px solid transparent;font-family:'Archivo';font-weight:700;font-size:15px;color:var(--mut);cursor:pointer}
+.tab.on{color:var(--navy);border-bottom-color:var(--sky)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:10px 12px;color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:2px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:#f8fafc}
+.price{font-weight:800;color:var(--navy);font-family:'Archivo';white-space:nowrap}
+.muted{color:var(--mut)}
+.thumb{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#f1f5f9;border:1px solid var(--line);flex:none}
+.thumb-ph{width:46px;height:46px;border-radius:8px;background:#f1f5f9;border:1px solid var(--line);display:grid;place-items:center;color:#94a3b8;font-size:18px;flex:none}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.paid{background:#ecfdf5;color:#065f46}.pill.open{background:#fff7ed;color:#9a3412}
+.order{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.order summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.order summary::-webkit-details-marker{display:none}
+.order .oi{font-weight:800;font-family:'Archivo';color:var(--navy)}
+.order[open] summary{border-bottom:1px solid var(--line);background:#f8fafc}
+.toolbar{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.toolbar input[type=search]{max-width:340px}
+.toolbar select{padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+.empty{text-align:center;color:var(--mut);padding:40px 20px}
+.quotebar{margin-top:18px;padding:16px 18px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;font-size:14px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.spin{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--sky);border-radius:50%;animation:s 1s linear infinite;margin:40px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+.hide{display:none!important}
+.setup{max-width:620px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:16px 18px;border-radius:12px;font-size:14px;margin:20px auto}
+code{background:#0f172a0d;padding:1px 6px;border-radius:5px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.pcard{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column;transition:.15s;cursor:pointer}
+.pcard:hover{border-color:var(--sky);box-shadow:0 8px 20px rgba(2,132,199,.08)}
+.pcard.sel{border-color:var(--sky);box-shadow:0 0 0 2px var(--sky) inset}
+.pcard .imgwrap{aspect-ratio:1;background:#f8fafc;display:grid;place-items:center;position:relative}
+.pcard .imgwrap img{width:100%;height:100%;object-fit:cover}
+.pcard .imgwrap .ph{color:#cbd5e1;font-size:40px}
+.pcard .pbody{padding:11px 12px;display:flex;flex-direction:column;gap:7px;flex:1}
+.pcard .pname{font-size:13px;font-weight:600;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard .pcat{font-size:11px;color:var(--mut)}
+.pcard .pact{margin-top:auto;font-size:12.5px;font-weight:700;color:var(--sky-700);display:flex;align-items:center;gap:6px}
+.pcard.sel .pact{color:var(--navy)}
+.pcard .haspr{margin-top:auto;font-size:11.5px;font-weight:700;color:#059669}
+.selbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(15,23,42,.08);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:30;transform:translateY(120%);transition:.2s}
+.selbar.show{transform:none}
+.selbar .cnt{font-weight:800;font-family:'Archivo';color:var(--navy)}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--sky);color:#fff;font-size:12px;font-weight:800}
+.modal-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;place-items:center;z-index:50;padding:20px}
+.modal-ov.show{display:grid}
+.modal{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:24px}
+.modal h3{font-size:19px;color:var(--navy);margin-bottom:8px}
+.reqrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>Customer Portal · Atlantic Wholesale Restaurant Supplies</div>
+  <div><a href="/">← Back to website</a></div>
+</div>
+<header class="nav">
+  <a href="/" class="brand">
+    <img src="/logo.png" alt="AWRS">
+    <span><b>Atlantic Wholesale</b><small>Customer Portal</small></span>
+  </a>
+  <button id="signout" class="btn-link hide">Sign out</button>
+</header>
+
+<div id="needcfg" class="setup hide">
+  ⚠️ <b>Portal not configured yet.</b> Paste your Supabase <b>publishable key</b> into <code>SUPABASE_ANON_KEY</code> in <code>portal/index.html</code>.
+</div>
+
+<div id="view-loading" class="center"><div class="spin"></div></div>
+
+<!-- login -->
+<div id="view-login" class="center hide">
+  <div class="card login">
+    <h1>Sign in to your account</h1>
+    <p>Enter the email we have on file and we'll send you a one-time sign-in link — no password needed.</p>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="you@yourrestaurant.com" required autocomplete="email">
+      <button class="btn btn-navy" style="width:100%;justify-content:center;margin-top:12px" type="submit" id="loginBtn">Email me a sign-in link</button>
+    </form>
+    <div id="loginMsg" class="msg"></div>
+    <p style="margin-top:22px;font-size:13px">Not a customer yet? <a href="https://wa.me/14288881104?text=Hi%2C%20I%27d%20like%20a%20wholesale%20account%20and%20portal%20access.">Request an account on WhatsApp →</a></p>
+  </div>
+</div>
+
+<!-- not active -->
+<div id="view-inactive" class="center hide">
+  <div class="card login">
+    <h1>Account not active yet</h1>
+    <p>You're signed in as <b id="inactiveEmail"></b>, but your portal access isn't switched on yet. Message us and we'll activate it.</p>
+    <a class="btn btn-wa" style="justify-content:center" href="https://wa.me/14288881104?text=Hi%2C%20I%20just%20signed%20in%20to%20the%20portal%20but%20my%20account%20isn%27t%20active%20yet.">WhatsApp us →</a>
+    <div style="margin-top:16px"><button id="signout2" class="btn-link">Sign out</button></div>
+  </div>
+</div>
+
+<!-- dashboard -->
+<div id="view-dash" class="wrap hide">
+  <div class="dash-head">
+    <div>
+      <div class="eyebrow">Your account</div>
+      <h1 id="dashName">Welcome</h1>
+      <div class="muted" id="dashEmail"></div>
+    </div>
+    <a class="btn btn-wa" href="https://wa.me/14288881104?text=Hi%2C%20I%27d%20like%20to%20place%20an%20order.%20Items%3A">Place an order on WhatsApp</a>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="browse">Browse &amp; Request</button>
+    <button class="tab" data-tab="pricing">My Pricing</button>
+    <button class="tab" data-tab="orders">My Orders</button>
+  </div>
+
+  <!-- BROWSE / REQUEST -->
+  <section id="tab-browse">
+    <p class="muted" style="margin-bottom:14px;font-size:14px">Browse everything we carry. Tap the products you want pricing on, then send the request — we'll reply with your account price and it'll appear under <b>My Pricing</b>.</p>
+    <div class="toolbar">
+      <input type="search" id="prodSearch" placeholder="Search products…">
+      <select id="catFilter"><option value="">All categories</option></select>
+      <span class="muted" id="prodCount" style="font-size:13px"></span>
+    </div>
+    <div class="grid" id="prodGrid"></div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="tab-pricing" class="hide">
+    <div class="toolbar"><input type="search" id="priceSearch" placeholder="Search your products…"></div>
+    <div id="pricingBody"></div>
+    <div class="quotebar">
+      <span><b>Need pricing on something else?</b> Browse the catalog and request it.</span>
+      <button class="btn btn-sky" onclick="goTab('browse')">Browse &amp; request →</button>
+    </div>
+  </section>
+
+  <!-- ORDERS -->
+  <section id="tab-orders" class="hide">
+    <div id="ordersBody"></div>
+  </section>
+</div>
+
+<!-- selection bar -->
+<div class="selbar" id="selbar">
+  <div class="cnt"><span class="badge" id="selCount">0</span> &nbsp;product(s) selected</div>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-ghost" onclick="clearSel()">Clear</button>
+    <button class="btn btn-navy" onclick="openReq()">Request pricing →</button>
+  </div>
+</div>
+
+<!-- request modal -->
+<div class="modal-ov" id="reqModal">
+  <div class="modal">
+    <h3>Request pricing</h3>
+    <p class="muted" style="font-size:13.5px;margin-bottom:14px">We'll send your account pricing for these items. Add a note if you like (quantities, timing…).</p>
+    <div id="reqList" style="max-height:220px;overflow:auto;margin-bottom:14px"></div>
+    <textarea id="reqNote" rows="3" placeholder="Optional note (e.g. need ~5 cases, deliver next week)"></textarea>
+    <div id="reqMsg" class="msg"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-ghost" onclick="closeReq()">Cancel</button>
+      <button class="btn btn-navy" id="reqSend" onclick="sendReq()">Send request</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ====================================================================
+//  CONFIG
+//  SUPABASE_ANON_KEY = your Supabase "publishable" key (safe in browser).
+//  WEB3FORMS_KEY (optional) = free access key from web3forms.com so pricing
+//     requests also EMAIL you. Leave blank to skip email (requests still
+//     save to Supabase + show in your POS).
+// ====================================================================
+const SUPABASE_URL = "https://kzsanjrtltwwzhdvujzq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_wTj8ncx7mrQ9I25OYQljqA_mfd0EdhS";
+const WEB3FORMS_KEY = "";
+const OWNER_EMAIL = "atlanticwholesalesupply@gmail.com";
+// ====================================================================
+
+const $ = s => document.querySelector(s);
+const show = id => { ["view-loading","view-login","view-inactive","view-dash"].forEach(v=>$("#"+v).classList.toggle("hide", v!==id)); };
+const money = n => (n==null?"—":"$"+Number(n).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2}));
+const esc = t => { const d=document.createElement("div"); d.textContent=(t==null?"":String(t)); return d.innerHTML; };
+
+let PRODUCTS=[], SKUIMG={}, SKUNAME={}, PRICEDSKUS=new Set(), SELECTED=new Set(), CURRENT_EMAIL="";
+
+if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
+  $("#needcfg").classList.remove("hide"); $("#view-loading").classList.add("hide");
+} else {
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  $("#loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = $("#email").value.trim().toLowerCase();
+    const btn = $("#loginBtn"), msg = $("#loginMsg");
+    btn.disabled = true; btn.textContent = "Sending…"; msg.className = "msg";
+    const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + "/portal/" } });
+    btn.disabled = false; btn.textContent = "Email me a sign-in link";
+    if (error) { msg.className="msg err"; msg.textContent = error.message; }
+    else { msg.className="msg ok"; msg.textContent = "Check your inbox — we sent a sign-in link to " + email + "."; }
+  });
+  $("#signout").addEventListener("click", ()=>sb.auth.signOut());
+  $("#signout2").addEventListener("click", ()=>sb.auth.signOut());
+
+  document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>goTab(t.dataset.tab)));
+  window.goTab = function(name){
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.tab===name));
+    $("#tab-browse").classList.toggle("hide", name!=="browse");
+    $("#tab-pricing").classList.toggle("hide", name!=="pricing");
+    $("#tab-orders").classList.toggle("hide", name!=="orders");
+  };
+
+  $("#priceSearch").addEventListener("input", e=>{
+    const q=e.target.value.toLowerCase();
+    document.querySelectorAll("#pricingBody tbody tr").forEach(tr=>{ tr.style.display = tr.textContent.toLowerCase().includes(q)?"":"none"; });
+  });
+  $("#prodSearch").addEventListener("input", renderGrid);
+  $("#catFilter").addEventListener("change", renderGrid);
+
+  window.toggleSel = function(sku){
+    if(SELECTED.has(sku)) SELECTED.delete(sku); else SELECTED.add(sku);
+    document.querySelectorAll('.pcard[data-sku="'+CSS.escape(sku)+'"]').forEach(c=>c.classList.toggle("sel",SELECTED.has(sku)));
+    renderGrid(); updateSelbar();
+  };
+  window.clearSel = function(){ SELECTED.clear(); updateSelbar(); renderGrid(); };
+  function updateSelbar(){ $("#selCount").textContent=SELECTED.size; $("#selbar").classList.toggle("show",SELECTED.size>0); }
+
+  window.openReq = function(){
+    $("#reqList").innerHTML=[...SELECTED].map(sku=>`<div class="reqrow">${imgTag(sku,'32px')}<span>${esc(SKUNAME[sku]||sku)}</span></div>`).join("");
+    $("#reqMsg").className="msg"; $("#reqNote").value="";
+    $("#reqModal").classList.add("show");
+  };
+  window.closeReq = function(){ $("#reqModal").classList.remove("show"); };
+
+  window.sendReq = async function(){
+    const btn=$("#reqSend"), msg=$("#reqMsg");
+    const skus=[...SELECTED]; if(!skus.length) return;
+    const note=$("#reqNote").value.trim();
+    btn.disabled=true; btn.textContent="Sending…"; msg.className="msg";
+    try{
+      const rows=skus.map(sku=>({customer_email:CURRENT_EMAIL, sku, descr:SKUNAME[sku]||sku, note:note||null, status:"new"}));
+      const { error } = await sb.from("portal_quote_requests").insert(rows);
+      if(error) throw error;
+      if(WEB3FORMS_KEY){
+        const body = "New pricing request from "+CURRENT_EMAIL+"\n\n"+skus.map(s=>"• "+(SKUNAME[s]||s)+" ["+s+"]").join("\n")+(note?("\n\nNote: "+note):"");
+        try{ await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+          body:JSON.stringify({access_key:WEB3FORMS_KEY,subject:"Pricing request — "+CURRENT_EMAIL,from_name:"AWRS Portal",email:CURRENT_EMAIL,message:body})}); }catch(e){}
+      }
+      msg.className="msg ok"; msg.textContent="✓ Request sent! We'll reply with your pricing and it'll show under My Pricing.";
+      SELECTED.clear(); updateSelbar(); renderGrid();
+      setTimeout(closeReq,1800);
+    }catch(e){ msg.className="msg err"; msg.textContent="Could not send: "+(e.message||e); }
+    finally{ btn.disabled=false; btn.textContent="Send request"; }
+  };
+
+  function imgTag(sku,size){
+    const img=SKUIMG[sku];
+    if(img) return `<img class="thumb" style="width:${size};height:${size}" src="${esc(img)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;thumb-ph&quot; style=&quot;width:${size};height:${size}&quot;>📦</div>'">`;
+    return `<div class="thumb-ph" style="width:${size};height:${size}">📦</div>`;
+  }
+
+  function renderGrid(){
+    const q=($("#prodSearch").value||"").toLowerCase();
+    const cat=$("#catFilter").value;
+    const list=PRODUCTS.filter(p=>(!cat||p.cat===cat)&&(!q||((p.name||"")+" "+(p.sku||"")).toLowerCase().includes(q)));
+    $("#prodCount").textContent=list.length+" product"+(list.length===1?"":"s");
+    $("#prodGrid").innerHTML=list.map(p=>{
+      const sel=SELECTED.has(p.sku)?" sel":"";
+      const priced=PRICEDSKUS.has(p.sku);
+      const inner=p.img?`<img src="${esc(p.img)}" loading="lazy" onerror="this.parentNode.innerHTML='<span class=&quot;ph&quot;>📦</span>'">`:`<span class="ph">📦</span>`;
+      const act=priced?`<span class="haspr">✓ You have pricing</span>`:`<span class="pact">${sel?"✓ Selected":"＋ Request pricing"}</span>`;
+      const sku=(p.sku||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+      return `<div class="pcard${sel}" data-sku="${esc(p.sku)}" onclick="toggleSel('${sku}')">
+        <div class="imgwrap">${inner}</div>
+        <div class="pbody"><div class="pname">${esc(p.name||p.sku)}</div><div class="pcat">${esc(p.cat||"")}</div>${act}</div>
+      </div>`;
+    }).join("") || '<div class="empty">No products match.</div>';
+  }
+
+  async function loadProducts(){
+    try{ PRODUCTS = await fetch("/portal/products.json").then(r=>r.json()); }catch(e){ PRODUCTS=[]; }
+    SKUIMG={}; SKUNAME={};
+    PRODUCTS.forEach(p=>{ if(p.sku){ SKUIMG[p.sku]=p.img||null; SKUNAME[p.sku]=p.name||p.sku; } });
+    const cats=[...new Set(PRODUCTS.map(p=>p.cat).filter(Boolean))].sort();
+    $("#catFilter").innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  }
+
+  async function loadDashboard(session){
+    CURRENT_EMAIL = (session.user.email||"").toLowerCase();
+    $("#signout").classList.remove("hide");
+    const { data: cust } = await sb.from("portal_customers").select("display_name,active").maybeSingle();
+    if (!cust || !cust.active) { $("#inactiveEmail").textContent = CURRENT_EMAIL; show("view-inactive"); return; }
+    $("#dashName").textContent = "Welcome, " + (cust.display_name || CURRENT_EMAIL);
+    $("#dashEmail").textContent = CURRENT_EMAIL;
+
+    await loadProducts();
+
+    const { data: prices } = await sb.from("portal_prices").select("sku,descr,price,uom").order("descr");
+    PRICEDSKUS = new Set((prices||[]).map(p=>p.sku));
+    const pb = $("#pricingBody");
+    if (!prices || !prices.length) {
+      pb.innerHTML = '<div class="empty">No pricing yet. Browse the catalog and request pricing on what you need.</div>';
+    } else {
+      const rows = prices.map(p=>`<tr><td>${imgTag(p.sku,'46px')}</td><td>${esc(p.descr||SKUNAME[p.sku]||p.sku)}</td><td class="muted">${esc(p.uom||"")}</td><td class="muted">${esc(p.sku)}</td><td class="price">${money(p.price)}</td></tr>`).join("");
+      pb.innerHTML = `<div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th></th><th>Product</th><th>Unit</th><th>SKU</th><th style="text-align:right">Your price</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+
+    const { data: orders } = await sb.from("portal_orders").select("*").order("order_date",{ascending:false});
+    const ob = $("#ordersBody");
+    if (!orders || !orders.length) {
+      ob.innerHTML = '<div class="empty">No orders on file yet. Your past invoices will appear here.</div>';
+    } else {
+      const { data: items } = await sb.from("portal_order_items").select("*");
+      const byOrder={}; (items||[]).forEach(it=>{ (byOrder[it.order_num]=byOrder[it.order_num]||[]).push(it); });
+      ob.innerHTML = orders.map(o=>{
+        const open=(o.total||0)-(o.paid||0)>0.005;
+        const its=(byOrder[o.order_num]||[]).map(it=>`<tr><td>${imgTag(it.sku,'40px')}</td><td>${esc(it.descr||it.sku)}</td><td class="muted" style="text-align:center">${esc(it.qty)}</td><td style="text-align:right">${money(it.price)}</td><td style="text-align:right">${money(it.ext)}</td></tr>`).join("");
+        return `<details class="order"><summary>
+            <span><span class="oi">#${esc(o.order_num)}</span> &nbsp;<span class="muted">${esc(o.order_date||"")}</span></span>
+            <span>${money(o.total)} &nbsp; <span class="pill ${open?"open":"paid"}">${open?"Balance due":"Paid"}</span></span>
+          </summary>
+          <div style="padding:6px 14px 14px"><table><thead><tr><th></th><th>Item</th><th style="text-align:center">Qty</th><th style="text-align:right">Price</th><th style="text-align:right">Total</th></tr></thead><tbody>${its||'<tr><td class="muted" colspan="5">Line items not available.</td></tr>'}</tbody></table>
+          <div style="text-align:right;margin-top:10px;font-size:13px" class="muted">Subtotal ${money(o.subtotal)} · HST ${money(o.hst)} · <b style="color:var(--navy)">Total ${money(o.total)}</b></div></div>
+        </details>`;
+      }).join("");
+    }
+
+    renderGrid();
+    show("view-dash");
+  }
+
+  sb.auth.getSession().then(({data})=>{ data.session ? loadDashboard(data.session) : show("view-login"); });
+  sb.auth.onAuthStateChange((_e, session)=>{ session ? loadDashboard(session) : show("view-login"); });
+}
+</script>
+</body>
+</html>
