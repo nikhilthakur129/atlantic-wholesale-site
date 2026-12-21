@@ -373,8 +373,47 @@ if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
     show("view-dash");
   }
 
-  sb.auth.getSession().then(({data})=>{ data.session ? loadDashboard(data.session) : show("view-login"); });
-  sb.auth.onAuthStateChange((_e, session)=>{ session ? loadDashboard(session) : show("view-login"); });
+  // ── Password recovery: when the Supabase reset-email link lands here, let the
+  //    owner set a new password (used to reconnect the POS). Never shows pricing.
+  let _recovering = location.hash.includes("type=recovery");
+  function showReset(){
+    _recovering = true;
+    if (document.getElementById("view-reset")) return;
+    ["view-loading","view-login","view-inactive","view-dash"].forEach(v=>{ const el=$("#"+v); if(el) el.classList.add("hide"); });
+    const v = document.createElement("div");
+    v.id = "view-reset";
+    v.innerHTML = `
+      <div style="max-width:430px;margin:56px auto;padding:30px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 10px 30px rgba(11,44,77,.08)">
+        <h2 style="margin:0 0 6px;color:#0B2C4D;font-size:22px">Set a new password</h2>
+        <p style="margin:0 0 18px;color:#64748b;font-size:14px;line-height:1.5">For <b>${esc(OWNER_EMAIL)}</b>. After saving, open your POS → Settings → Cloud Storage → Connect and sign in with this password.</p>
+        <input id="rpw" type="password" placeholder="New password (min 6 characters)" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;box-sizing:border-box">
+        <button id="rbtn" style="width:100%;margin-top:12px;padding:13px;background:#0284c7;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer">Save password</button>
+        <div id="rmsg" style="margin-top:14px;font-size:14px;line-height:1.5"></div>
+      </div>`;
+    document.body.appendChild(v);
+    const btn=$("#rbtn"), pw=$("#rpw"), msg=$("#rmsg");
+    setTimeout(()=>pw.focus(),50);
+    pw.addEventListener("keydown",e=>{ if(e.key==="Enter") btn.click(); });
+    btn.addEventListener("click", async ()=>{
+      const p = pw.value;
+      if (!p || p.length < 6){ msg.style.color="#dc2626"; msg.textContent="Password must be at least 6 characters."; return; }
+      btn.disabled=true; btn.textContent="Saving…";
+      const { error } = await sb.auth.updateUser({ password:p });
+      if (error){ msg.style.color="#dc2626"; msg.textContent=error.message; btn.disabled=false; btn.textContent="Save password"; return; }
+      msg.style.color="#16a34a";
+      msg.innerHTML="✓ Password saved. Now open your POS → <b>Settings → Cloud Storage → Connect</b> and sign in with <b>"+esc(OWNER_EMAIL)+"</b> and this password.";
+      btn.textContent="Done"; btn.disabled=true; pw.disabled=true;
+      history.replaceState(null,"",location.pathname);
+    });
+  }
+
+  sb.auth.onAuthStateChange((_e, session)=>{
+    if (_e === "PASSWORD_RECOVERY") { showReset(); return; }
+    if (_recovering) return;                 // ignore the sign-in that rides along with recovery
+    session ? loadDashboard(session) : show("view-login");
+  });
+  if (_recovering) { showReset(); }
+  else { sb.auth.getSession().then(({data})=>{ data.session ? loadDashboard(data.session) : show("view-login"); }); }
 }
 </script>
 </body>
