@@ -34,7 +34,7 @@ header.nav{display:flex;justify-content:space-between;align-items:center;padding
 .login{max-width:420px;width:100%;text-align:center}
 .login h1{font-size:26px;color:var(--navy);margin-bottom:8px}
 .login p{color:var(--mut);margin-bottom:22px;font-size:15px}
-input[type=email],input[type=search],textarea{width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+input[type=email],input[type=password],input[type=search],textarea{width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
 input:focus,textarea:focus{outline:none;border-color:var(--sky)}
 .msg{margin-top:16px;font-size:14px;padding:12px 14px;border-radius:10px;display:none}
 .msg.ok{display:block;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
@@ -118,13 +118,15 @@ code{background:#0f172a0d;padding:1px 6px;border-radius:5px;font-size:.9em}
 <div id="view-login" class="center hide">
   <div class="card login">
     <h1>Sign in to your account</h1>
-    <p>Enter the email we have on file and we'll send you a one-time sign-in link — no password needed.</p>
+    <p>Enter your email and password. First time? Use the temporary password we gave you — you'll set your own next.</p>
     <form id="loginForm">
       <input type="email" id="email" placeholder="you@yourrestaurant.com" required autocomplete="email">
-      <button class="btn btn-navy" style="width:100%;justify-content:center;margin-top:12px" type="submit" id="loginBtn">Email me a sign-in link</button>
+      <input type="password" id="password" placeholder="Password" required autocomplete="current-password" style="margin-top:10px">
+      <button class="btn btn-navy" style="width:100%;justify-content:center;margin-top:12px" type="submit" id="loginBtn">Sign in</button>
     </form>
     <div id="loginMsg" class="msg"></div>
     <p style="margin-top:22px;font-size:13px">Not a customer yet? <a href="https://wa.me/14288881104?text=Hi%2C%20I%27d%20like%20a%20wholesale%20account%20and%20portal%20access.">Request an account on WhatsApp →</a></p>
+    <p style="margin-top:8px;font-size:13px">Forgot your password? <a href="https://wa.me/14288881104?text=Hi%2C%20I%20forgot%20my%20portal%20password.%20Can%20you%20reset%20it%3F">Message us to reset →</a></p>
   </div>
 </div>
 
@@ -135,6 +137,20 @@ code{background:#0f172a0d;padding:1px 6px;border-radius:5px;font-size:.9em}
     <p>You're signed in as <b id="inactiveEmail"></b>, but your portal access isn't switched on yet. Message us and we'll activate it.</p>
     <a class="btn btn-wa" style="justify-content:center" href="https://wa.me/14288881104?text=Hi%2C%20I%20just%20signed%20in%20to%20the%20portal%20but%20my%20account%20isn%27t%20active%20yet.">WhatsApp us →</a>
     <div style="margin-top:16px"><button id="signout2" class="btn-link">Sign out</button></div>
+  </div>
+</div>
+
+<!-- set password (forced on first sign-in) -->
+<div id="view-setpw" class="center hide">
+  <div class="card login">
+    <h1>Set your password</h1>
+    <p>Welcome! For security, choose your own password to finish setting up your account.</p>
+    <form id="setpwForm">
+      <input type="password" id="newpw" placeholder="New password (min 6 characters)" required autocomplete="new-password">
+      <input type="password" id="newpw2" placeholder="Confirm new password" required autocomplete="new-password" style="margin-top:10px">
+      <button class="btn btn-navy" style="width:100%;justify-content:center;margin-top:12px" type="submit" id="setpwBtn">Save &amp; continue</button>
+    </form>
+    <div id="setpwMsg" class="msg"></div>
   </div>
 </div>
 
@@ -222,7 +238,7 @@ const OWNER_EMAIL = "atlanticwholesalesupply@gmail.com";
 // ====================================================================
 
 const $ = s => document.querySelector(s);
-const show = id => { ["view-loading","view-login","view-inactive","view-dash"].forEach(v=>$("#"+v).classList.toggle("hide", v!==id)); };
+const show = id => { ["view-loading","view-login","view-setpw","view-inactive","view-dash"].forEach(v=>$("#"+v).classList.toggle("hide", v!==id)); };
 const money = n => (n==null?"—":"$"+Number(n).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2}));
 const esc = t => { const d=document.createElement("div"); d.textContent=(t==null?"":String(t)); return d.innerHTML; };
 
@@ -236,12 +252,28 @@ if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
   $("#loginForm").addEventListener("submit", async e => {
     e.preventDefault();
     const email = $("#email").value.trim().toLowerCase();
+    const password = $("#password").value;
     const btn = $("#loginBtn"), msg = $("#loginMsg");
-    btn.disabled = true; btn.textContent = "Sending…"; msg.className = "msg";
-    const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + "/portal/" } });
-    btn.disabled = false; btn.textContent = "Email me a sign-in link";
-    if (error) { msg.className="msg err"; msg.textContent = error.message; }
-    else { msg.className="msg ok"; msg.textContent = "Check your inbox — we sent a sign-in link to " + email + "."; }
+    btn.disabled = true; btn.textContent = "Signing in…"; msg.className = "msg";
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    btn.disabled = false; btn.textContent = "Sign in";
+    // On success, onAuthStateChange → routeSession takes over (set-password or dashboard).
+    if (error) { msg.className="msg err"; msg.textContent = "Email or password is incorrect. First time signing in? Use the temporary password we gave you."; }
+  });
+
+  // First sign-in: force the customer to replace the temporary password with
+  // their own. pw_set is stored in the account's metadata so this only happens once.
+  $("#setpwForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const p = $("#newpw").value, p2 = $("#newpw2").value;
+    const btn = $("#setpwBtn"), msg = $("#setpwMsg");
+    if (p.length < 6) { msg.className="msg err"; msg.textContent="Password must be at least 6 characters."; return; }
+    if (p !== p2)    { msg.className="msg err"; msg.textContent="The two passwords don't match."; return; }
+    btn.disabled = true; btn.textContent = "Saving…"; msg.className = "msg";
+    const { error } = await sb.auth.updateUser({ password: p, data: { pw_set: true } });
+    if (error) { btn.disabled=false; btn.textContent="Save & continue"; msg.className="msg err"; msg.textContent=error.message; return; }
+    const { data } = await sb.auth.getSession();
+    routeSession(data.session);
   });
   $("#signout").addEventListener("click", ()=>sb.auth.signOut());
   $("#signout2").addEventListener("click", ()=>sb.auth.signOut());
@@ -407,13 +439,22 @@ if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
     });
   }
 
+  // Decide where a signed-in user lands: new accounts must set their own
+  // password first; everyone else goes to the dashboard.
+  function routeSession(session){
+    if (!session) { show("view-login"); return; }
+    const pwSet = session.user && session.user.user_metadata && session.user.user_metadata.pw_set;
+    if (!pwSet) { show("view-setpw"); setTimeout(()=>$("#newpw") && $("#newpw").focus(), 60); return; }
+    loadDashboard(session);
+  }
+
   sb.auth.onAuthStateChange((_e, session)=>{
     if (_e === "PASSWORD_RECOVERY") { showReset(); return; }
     if (_recovering) return;                 // ignore the sign-in that rides along with recovery
-    session ? loadDashboard(session) : show("view-login");
+    routeSession(session);
   });
   if (_recovering) { showReset(); }
-  else { sb.auth.getSession().then(({data})=>{ data.session ? loadDashboard(data.session) : show("view-login"); }); }
+  else { sb.auth.getSession().then(({data})=>routeSession(data.session)); }
 }
 </script>
 </body>
