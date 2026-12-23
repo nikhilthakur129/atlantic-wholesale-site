@@ -149,6 +149,7 @@ code{background:#0f172a0d;padding:1px 6px;border-radius:5px;font-size:.9em}
     <h1>Set your password</h1>
     <p>Choose a password for your account — you'll use it to sign in from now on.</p>
     <form id="setpwForm">
+      <input type="password" id="curpw" class="hide" placeholder="Current password" autocomplete="current-password" style="margin-bottom:10px">
       <input type="password" id="newpw" placeholder="New password (min 6 characters)" required autocomplete="new-password">
       <input type="password" id="newpw2" placeholder="Confirm new password" required autocomplete="new-password" style="margin-top:10px">
       <button class="btn btn-navy" style="width:100%;justify-content:center;margin-top:12px" type="submit" id="setpwBtn">Save &amp; continue</button>
@@ -245,7 +246,7 @@ const show = id => { ["view-loading","view-login","view-setpw","view-inactive","
 const money = n => (n==null?"—":"$"+Number(n).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2}));
 const esc = t => { const d=document.createElement("div"); d.textContent=(t==null?"":String(t)); return d.innerHTML; };
 
-let PRODUCTS=[], SKUIMG={}, SKUNAME={}, PRICEDSKUS=new Set(), SELECTED=new Set(), CURRENT_EMAIL="";
+let PRODUCTS=[], SKUIMG={}, SKUNAME={}, PRICEDSKUS=new Set(), SELECTED=new Set(), CURRENT_EMAIL="", _pwChangeMode=false;
 
 if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
   $("#needcfg").classList.remove("hide"); $("#view-loading").classList.add("hide");
@@ -274,6 +275,15 @@ if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
     if (p.length < 6) { msg.className="msg err"; msg.textContent="Password must be at least 6 characters."; return; }
     if (p !== p2)    { msg.className="msg err"; msg.textContent="The two passwords don't match."; return; }
     btn.disabled = true; btn.textContent = "Saving…"; msg.className = "msg";
+    // Voluntary change: prove the current password first (re-auth, no email). The
+    // forced first-login path skips this — there's no password to prove yet.
+    if (_pwChangeMode) {
+      const cur = $("#curpw").value;
+      if (!cur) { btn.disabled=false; btn.textContent="Save & continue"; msg.className="msg err"; msg.textContent="Enter your current password."; return; }
+      const { error: reErr } = await sb.auth.signInWithPassword({ email: CURRENT_EMAIL, password: cur });
+      $("#curpw").value = "";
+      if (reErr) { btn.disabled=false; btn.textContent="Save & continue"; msg.className="msg err"; msg.textContent="Your current password is incorrect."; return; }
+    }
     const { error } = await sb.auth.updateUser({ password: p, data: { pw_set: true } });
     $("#newpw").value = ""; $("#newpw2").value = "";   // clear secrets from the DOM
     if (error) { btn.disabled=false; btn.textContent="Save & continue"; msg.className="msg err"; msg.textContent=error.message; return; }
@@ -287,8 +297,10 @@ if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
 
   // Let a signed-in customer change their password at any time (no email needed).
   $("#changepw").addEventListener("click", ()=>{
-    $("#setpwMsg").className="msg"; $("#newpw").value=""; $("#newpw2").value="";
-    show("view-setpw"); setTimeout(()=>$("#newpw") && $("#newpw").focus(), 60);
+    _pwChangeMode = true;
+    $("#setpwMsg").className="msg"; $("#curpw").value=""; $("#newpw").value=""; $("#newpw2").value="";
+    $("#curpw").classList.remove("hide");   // require the current password for a voluntary change
+    show("view-setpw"); setTimeout(()=>$("#curpw") && $("#curpw").focus(), 60);
   });
 
   document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>goTab(t.dataset.tab)));
@@ -458,7 +470,10 @@ if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
   function routeSession(session){
     if (!session) { show("view-login"); return; }
     const pwSet = session.user && session.user.user_metadata && session.user.user_metadata.pw_set;
-    if (!pwSet) { show("view-setpw"); setTimeout(()=>$("#newpw") && $("#newpw").focus(), 60); return; }
+    if (!pwSet) {   // forced first-login set — no current password exists yet
+      _pwChangeMode = false; $("#curpw").classList.add("hide");
+      show("view-setpw"); setTimeout(()=>$("#newpw") && $("#newpw").focus(), 60); return;
+    }
     loadDashboard(session);
   }
 
