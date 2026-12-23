@@ -105,7 +105,10 @@ code{background:#0f172a0d;padding:1px 6px;border-radius:5px;font-size:.9em}
     <img src="/logo.png" alt="AWRS">
     <span><b>Atlantic Wholesale</b><small>Customer Portal</small></span>
   </a>
-  <button id="signout" class="btn-link hide">Sign out</button>
+  <div style="display:flex;align-items:center;gap:14px">
+    <button id="changepw" class="btn-link hide">Change password</button>
+    <button id="signout" class="btn-link hide">Sign out</button>
+  </div>
 </header>
 
 <div id="needcfg" class="setup hide">
@@ -144,7 +147,7 @@ code{background:#0f172a0d;padding:1px 6px;border-radius:5px;font-size:.9em}
 <div id="view-setpw" class="center hide">
   <div class="card login">
     <h1>Set your password</h1>
-    <p>Welcome! For security, choose your own password to finish setting up your account.</p>
+    <p>Choose a password for your account — you'll use it to sign in from now on.</p>
     <form id="setpwForm">
       <input type="password" id="newpw" placeholder="New password (min 6 characters)" required autocomplete="new-password">
       <input type="password" id="newpw2" placeholder="Confirm new password" required autocomplete="new-password" style="margin-top:10px">
@@ -256,6 +259,7 @@ if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
     const btn = $("#loginBtn"), msg = $("#loginMsg");
     btn.disabled = true; btn.textContent = "Signing in…"; msg.className = "msg";
     const { error } = await sb.auth.signInWithPassword({ email, password });
+    $("#password").value = "";   // never leave the secret sitting in the DOM
     btn.disabled = false; btn.textContent = "Sign in";
     // On success, onAuthStateChange → routeSession takes over (set-password or dashboard).
     if (error) { msg.className="msg err"; msg.textContent = "Email or password is incorrect. First time signing in? Use the temporary password we gave you."; }
@@ -271,12 +275,21 @@ if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
     if (p !== p2)    { msg.className="msg err"; msg.textContent="The two passwords don't match."; return; }
     btn.disabled = true; btn.textContent = "Saving…"; msg.className = "msg";
     const { error } = await sb.auth.updateUser({ password: p, data: { pw_set: true } });
+    $("#newpw").value = ""; $("#newpw2").value = "";   // clear secrets from the DOM
     if (error) { btn.disabled=false; btn.textContent="Save & continue"; msg.className="msg err"; msg.textContent=error.message; return; }
     const { data } = await sb.auth.getSession();
     routeSession(data.session);
   });
-  $("#signout").addEventListener("click", ()=>sb.auth.signOut());
-  $("#signout2").addEventListener("click", ()=>sb.auth.signOut());
+  // Full reload on sign-out clears the DOM (including any typed secrets) and all in-memory customer data.
+  const doSignOut = ()=>sb.auth.signOut().then(()=>location.replace("/portal/")).catch(()=>location.replace("/portal/"));
+  $("#signout").addEventListener("click", doSignOut);
+  $("#signout2").addEventListener("click", doSignOut);
+
+  // Let a signed-in customer change their password at any time (no email needed).
+  $("#changepw").addEventListener("click", ()=>{
+    $("#setpwMsg").className="msg"; $("#newpw").value=""; $("#newpw2").value="";
+    show("view-setpw"); setTimeout(()=>$("#newpw") && $("#newpw").focus(), 60);
+  });
 
   document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>goTab(t.dataset.tab)));
   window.goTab = function(name){
@@ -364,6 +377,7 @@ if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
   async function loadDashboard(session){
     CURRENT_EMAIL = (session.user.email||"").toLowerCase();
     $("#signout").classList.remove("hide");
+    $("#changepw").classList.remove("hide");
     const { data: cust } = await sb.from("portal_customers").select("display_name,active").eq("email", CURRENT_EMAIL).maybeSingle();
     if (!cust || !cust.active) { $("#inactiveEmail").textContent = CURRENT_EMAIL; show("view-inactive"); return; }
     $("#dashName").textContent = "Welcome, " + (cust.display_name || CURRENT_EMAIL);
